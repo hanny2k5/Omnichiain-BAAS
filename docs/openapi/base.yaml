@@ -1,0 +1,104 @@
+openapi: 3.0.3
+info:
+  title: OmniChain BaaS API
+  description: |
+    Production-grade Blockchain as a Service platform providing unified APIs for 50+ blockchain networks.
+    
+    ## Features
+    - **Multi-chain support**: Ethereum, Polygon, BSC, Arbitrum, Optimism, Base, and 44+ more
+    - **Smart contract deployment**: Deploy and verify contracts across chains
+    - **Gasless transactions**: EIP-2771 meta-transactions with sponsor policies
+    - **Decentralized storage**: IPFS integration with pinning and CDN
+    - **Blockchain analytics**: Real-time indexing and SQL-like querying
+    - **Enterprise security**: JWT + API key authentication, RBAC, rate limiting
+    
+    ## Authentication
+    
+    The API supports multiple authentication methods:
+    
+    ### API Key Authentication
+    ```
+    X-API-Key: your-api-key-here
+    ```
+    
+    ### Bearer Token Authentication
+    ```
+    Authorization: Bearer your-jwt-token-here
+    ```
+    
+    ## Rate Limiting
+    
+    Rate limits are applied per API key:
+    - **Free tier**: 100 requests/minute
+    - **Pro tier**: 1,000 requests/minute  
+    - **Enterprise**: Custom limits
+    
+    ## Error Handling
+    
+    All errors follow a consistent format:
+    ```json
+    {
+      "error": {
+        "code": "INVALID_CHAIN_ID",
+        "message": "Chain ID 999 is not supported",
+        "details": {
+          "supported_chains": [1, 137, 56, 42161, 10, 8453]
+        },
+        "trace_id": "req_1699123456_abc123"
+      }
+    }
+    ```
+    
+  version: 1.0.0
+  contact:
+    name: OmniChain BaaS Support
+    url: https://omnichain.baas.com/support
+    email: support@omnichain.baas.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+    
+servers:
+  - url: https://api.omnichain.baas.com/v1
+    description: Production server
+  - url: https://staging.api.omnichain.baas.com/v1
+    description: Staging server
+  - url: http://localhost:3000/api/v1
+    description: Development server
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token for authentication
+      
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+
+tags:
+  - name: Health
+    description: System health and status endpoints
+  - name: Chains
+    description: Blockchain network management
+  - name: Contracts
+    description: Smart contract deployment and management
+  - name: Gasless
+    description: Gasless transaction relaying (EIP-2771)
+  - name: Storage
+    description: IPFS-based decentralized storage
+  - name: Query
+    description: SQL-like blockchain data querying
+  - name: Analytics
+    description: Blockchain analytics and monitoring
+  - name: RPC
+    description: Multi-chain RPC proxy
+  - name: Webhooks
+    description: Event notifications and webhooks

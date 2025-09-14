@@ -1,0 +1,39 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OmniChain BaaS API",
+    "description": "Production-grade Blockchain as a Service platform supporting 50+ chains with unified APIs, gasless transactions, IPFS storage, and real-time analytics.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "OmniChain Support",
+      "email": "support@omnichain.example.com",
+      "url": "https://docs.omnichain.example.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.omnichain.example.com",
+      "description": "Production server"
+    },
+    {
+      "url": "https://staging-api.omnichain.example.com", 
+      "description": "Staging server"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    },
+    {
+      "BearerAuth": []
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+components:
+  schemas:
+    # Common Response Types
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+        message:
+          type: string
+          example: "Operation completed successfully"
+        trace_id:
+          type: string
+          example: "req_1699123456_abc123"
+          
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: "INVALID_CHAIN_ID"
+            message:
+              type: string
+              example: "Chain ID 999 is not supported"
+            details:
+              type: object
+            trace_id:
+              type: string
+              example: "req_1699123456_abc123"
+              
+    PaginatedResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items: {}
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 20
+            total:
+              type: integer
+              example: 150
+            total_pages:
+              type: integer
+              example: 8
+              
+    # Chain Related Schemas
+    ChainInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+          description: Chain ID
+        name:
+          type: string
+          example: "Ethereum Mainnet"
+        symbol:
+          type: string
+          example: "ETH"
+        type:
+          type: string
+          enum: [mainnet, testnet]
+          example: "mainnet"
+        rpc_urls:
+          type: array
+          items:
+            type: string
+          example: ["https://eth.llamarpc.com", "https://rpc.ankr.com/eth"]
+        explorer_urls:
+          type: array
+          items:
+            type: string
+          example: ["https://etherscan.io"]
+        native_currency:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Ether"
+            symbol:
+              type: string
+              example: "ETH"
+            decimals:
+              type: integer
+              example: 18
+        status:
+          type: string
+          enum: [active, maintenance, deprecated]
+          example: "active"
+        gas_estimation_supported:
+          type: boolean
+          example: true
+        max_gas_limit:
+          type: integer
+          example: 30000000
+          
+    ChainStatus:
+      type: object
+      properties:
+        chain_id:
+          type: integer
+          example: 1
+        block_height:
+          type: integer
+          example: 18500000
+        block_time:
+          type: number
+          example: 12.5
+        gas_price_gwei:
+          type: number
+          example: 25.5
+        response_time_ms:
+          type: integer
+          example: 150
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+          example: "healthy"
+        last_updated:
+          type: string
+          format: date-time
+          example: "2023-11-01T12:00:00Z"
+          
+    # Contract Related Schemas
+    ContractDeployRequest:
+      type: object
+      required:
+        - chain_id
+        - abi
+        - bytecode
+      properties:
+        chain_id:
+          type: integer
+          example: 137
+        abi:
+          type: array
+          items: {}
+          description: Contract ABI
+        bytecode:
+          type: string
+          example: "0x608060405234801561001057600080fd5b50..."
+        constructor_args:
+          type: array
+          items: {}
+          description: Constructor arguments
+        gas_policy:
+          type: string
+          enum: [slow, standard, fast, rapid]
+          example: "standard"
+        verify:
+          type: boolean
+          example: true
+          description: Auto-verify on block explorers
+          
+    ContractDeployResponse:
+      type: object
+      properties:
+        address:
+          type: string
+          example: "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+        tx_hash:
+          type: string
+          example: "0x1234567890abcdef1234567890abcdef12345678901234567890abcdef123456"
+        chain_id:
+          type: integer
+          example: 137
+        gas_used:
+          type: integer
+          example: 2450000
+        deployment_cost:
+          type: string
+          example: "0.0125"
+        verified:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          example: "2023-11-01T12:00:00Z"
+          
+    # Gasless Transaction Schemas
+    MetaTransactionRequest:
+      type: object
+      required:
+        - forward_request
+        - signature
+      properties:
+        forward_request:
+          type: object
+          properties:
+            from:
+              type: string
+              example: "0x1234567890123456789012345678901234567890"
+            to:
+              type: string
+              example: "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+            value:
+              type: string
+              example: "0"
+            gas:
+              type: string
+              example: "200000"
+            nonce:
+              type: string
+              example: "0"
+            data:
+              type: string
+              example: "0xa9059cbb000000000000000000000000..."
+        signature:
+          type: string
+          example: "0x1234567890abcdef..."
+        sponsor_policy_id:
+          type: string
+          example: "policy_abc123"
+          
+    MetaTransactionResponse:
+      type: object
+      properties:
+        relayed:
+          type: boolean
+          example: true
+        tx_hash:
+          type: string
+          example: "0xabcdef1234567890abcdef1234567890abcdef12"
+        forwarder:
+          type: string
+          example: "0x9109709ecfa91a80626ff3989d68f67f5b1dd12d"
+        gas_used:
+          type: integer
+          example: 185000
+        effective_gas_price:
+          type: string
+          example: "25000000000"
+        sponsor_policy:
+          type: string
+          example: "policy_abc123"
+          
+    # IPFS Storage Schemas
+    IPFSUploadResponse:
+      type: object
+      properties:
+        cid:
+          type: string
+          example: "QmXyZ123abc456def789..."
+        size:
+          type: integer
+          example: 1024
+        pinned:
+          type: boolean
+          example: true
+        gateway_url:
+          type: string
+          example: "https://gateway.omnichain.baas.com/ipfs/QmXyZ123abc456def789..."
+        uploaded_at:
+          type: string
+          format: date-time
+          example: "2023-11-01T12:00:00Z"
+        file_name:
+          type: string
+          example: "document.pdf"
+        mime_type:
+          type: string
+          example: "application/pdf"
+          
+    # Query Engine Schemas
+    SQLQueryRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          example: "SELECT * FROM chain_1.transactions WHERE block_number > 18500000 LIMIT 10"
+        params:
+          type: array
+          items: {}
+          description: Query parameters
+        timeout_ms:
+          type: integer
+          example: 30000
+          
+    SQLQueryResponse:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+          example: ["hash", "from_address", "to_address", "value", "block_number"]
+        rows:
+          type: array
+          items:
+            type: array
+          example: [
+            ["0xabc123...", "0x123...", "0x456...", "1000000000000000000", 18500001]
+          ]
+        row_count:
+          type: integer
+          example: 1
+        execution_time_ms:
+          type: integer
+          example: 250
+        cached:
+          type: boolean
+          example: false
+        executed_at:
+          type: string
+          format: date-time
+          example: "2023-11-01T12:00:00Z"

@@ -1,0 +1,277 @@
+paths:
+  /contracts/compile:
+    post:
+      tags:
+        - Contracts
+      summary: Compile Solidity source code
+      description: Compile Solidity smart contract source code and return bytecode and ABI
+      operationId: compileContract
+      security:
+        - ApiKeyAuth: []
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - source
+                - contract_name
+              properties:
+                source:
+                  type: string
+                  description: Solidity source code
+                  example: |
+                    pragma solidity ^0.8.0;
+                    contract HelloWorld {
+                        string public message = "Hello, World!";
+                    }
+                contract_name:
+                  type: string
+                  example: "HelloWorld"
+                solc_version:
+                  type: string
+                  example: "0.8.19"
+                  default: "latest"
+                optimization_runs:
+                  type: integer
+                  example: 200
+                  default: 200
+      responses:
+        '200':
+          description: Compilation successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  contracts:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        abi:
+                          type: array
+                        bytecode:
+                          type: string
+                        metadata:
+                          type: object
+        '400':
+          description: Compilation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+                
+  /contracts/deploy:
+    post:
+      tags:
+        - Contracts
+      summary: Deploy smart contract
+      description: Deploy a smart contract to the specified blockchain network
+      operationId: deployContract
+      security:
+        - ApiKeyAuth: []
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractDeployRequest'
+      responses:
+        '200':
+          description: Contract deployed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDeployResponse'
+        '400':
+          description: Invalid deployment request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '402':
+          description: Insufficient funds for deployment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+                
+  /contracts/{address}:
+    get:
+      tags:
+        - Contracts
+      summary: Get contract information
+      description: Get information about a deployed contract
+      operationId: getContract
+      parameters:
+        - name: address
+          in: path
+          required: true
+          description: Contract address
+          schema:
+            type: string
+            example: "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+        - name: chain_id
+          in: query
+          description: Chain ID where the contract is deployed
+          schema:
+            type: integer
+            example: 1
+      security:
+        - ApiKeyAuth: []
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Contract information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  address:
+                    type: string
+                    example: "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+                  chain_id:
+                    type: integer
+                    example: 1
+                  abi:
+                    type: array
+                  verified:
+                    type: boolean
+                    example: true
+                  created_at:
+                    type: string
+                    format: date-time
+        '404':
+          description: Contract not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+                
+  /contracts/{address}/verify:
+    post:
+      tags:
+        - Contracts
+      summary: Verify deployed contract
+      description: Verify a deployed contract on block explorers
+      operationId: verifyContract
+      parameters:
+        - name: address
+          in: path
+          required: true
+          description: Contract address
+          schema:
+            type: string
+            example: "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+      security:
+        - ApiKeyAuth: []
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - chain_id
+                - source_code
+                - contract_name
+                - compiler_version
+              properties:
+                chain_id:
+                  type: integer
+                  example: 1
+                source_code:
+                  type: string
+                  description: Solidity source code
+                contract_name:
+                  type: string
+                  example: "HelloWorld"
+                compiler_version:
+                  type: string
+                  example: "0.8.19"
+                constructor_args:
+                  type: array
+                  description: Constructor arguments used during deployment
+      responses:
+        '200':
+          description: Verification successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified:
+                    type: boolean
+                    example: true
+                  verification_url:
+                    type: string
+                    example: "https://etherscan.io/address/0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3#code"
+        '400':
+          description: Verification failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+                
+  /contracts/estimate-gas:
+    post:
+      tags:
+        - Contracts
+      summary: Estimate deployment gas
+      description: Estimate gas cost for contract deployment
+      operationId: estimateDeploymentGas
+      security:
+        - ApiKeyAuth: []
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - chain_id
+                - abi
+                - bytecode
+              properties:
+                chain_id:
+                  type: integer
+                  example: 1
+                abi:
+                  type: array
+                  description: Contract ABI
+                bytecode:
+                  type: string
+                  example: "0x608060405234801561001057600080fd5b50..."
+                constructor_args:
+                  type: array
+                  description: Constructor arguments
+      responses:
+        '200':
+          description: Gas estimation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gas_estimate:
+                    type: integer
+                    example: 2450000
+                  gas_price_gwei:
+                    type: number
+                    example: 25.5
+                  estimated_cost_eth:
+                    type: string
+                    example: "0.062475"
+                  estimated_cost_usd:
+                    type: string
+                    example: "125.50"

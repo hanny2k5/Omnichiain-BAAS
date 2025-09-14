@@ -1,0 +1,171 @@
+{
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Health check endpoint",
+        "description": "Returns the health status of the API and its dependencies",
+        "tags": ["System"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chains": {
+      "get": {
+        "operationId": "listChains",
+        "summary": "List supported blockchains",
+        "description": "Retrieve a list of all supported blockchain networks",
+        "tags": ["Chains"],
+        "responses": {
+          "200": {
+            "description": "List of supported chains",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/deploy": {
+      "post": {
+        "operationId": "deployContract",
+        "summary": "Deploy smart contract",
+        "description": "Deploy a compiled smart contract to a specified blockchain",
+        "tags": ["Contracts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeployRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contract deployed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeployResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gasless/relay": {
+      "post": {
+        "operationId": "relayMetaTx",
+        "summary": "Relay meta-transaction",
+        "description": "Submit a gasless meta-transaction using EIP-2771",
+        "tags": ["Gasless"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transaction relayed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/storage/ipfs/upload": {
+      "post": {
+        "operationId": "ipfsUpload",
+        "summary": "Upload file to IPFS",
+        "description": "Upload and pin a file to IPFS",
+        "tags": ["Storage"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "File uploaded and pinned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpfsPin"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/query/sql": {
+      "post": {
+        "operationId": "runSqlQuery",
+        "summary": "Execute SQL query",
+        "description": "Run SQL-like queries over indexed blockchain data",
+        "tags": ["Query"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SqlQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Query results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SqlRows"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

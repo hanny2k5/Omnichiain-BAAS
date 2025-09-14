@@ -1,0 +1,246 @@
+{
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["code", "message", "traceId"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid request parameters"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "traceId": {
+            "type": "string",
+            "example": "abc-123-def"
+          }
+        }
+      },
+      "HealthStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["healthy", "degraded", "unhealthy"]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string"
+          },
+          "dependencies": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Chain": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 137
+          },
+          "name": {
+            "type": "string",
+            "example": "Polygon"
+          },
+          "rpcUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nativeCurrency": {
+            "type": "string",
+            "example": "MATIC"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "maintenance", "deprecated"]
+          }
+        }
+      },
+      "ChainList": {
+        "type": "object",
+        "properties": {
+          "chains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Chain"
+            }
+          }
+        }
+      },
+      "DeployRequest": {
+        "type": "object",
+        "required": ["chainId", "abi", "bytecode"],
+        "properties": {
+          "chainId": {
+            "type": "integer",
+            "example": 137
+          },
+          "abi": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "bytecode": {
+            "type": "string",
+            "example": "0x608060405234801561001057600080fd5b50..."
+          },
+          "constructorArgs": {
+            "type": "array",
+            "items": {}
+          },
+          "gasPolicy": {
+            "type": "string",
+            "enum": ["slow", "standard", "fast"]
+          }
+        }
+      },
+      "DeployResponse": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "0x742d35Cc6634C0532925a3b8D98D5DB2dA7AC9ba"
+          },
+          "txHash": {
+            "type": "string",
+            "example": "0x1234567890abcdef..."
+          },
+          "chainId": {
+            "type": "integer",
+            "example": 137
+          }
+        }
+      },
+      "RelayRequest": {
+        "type": "object",
+        "required": ["forwardRequest", "signature"],
+        "properties": {
+          "forwardRequest": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "gas": {
+                "type": "string"
+              },
+              "nonce": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              }
+            }
+          },
+          "signature": {
+            "type": "string"
+          },
+          "sponsorPolicyId": {
+            "type": "string"
+          }
+        }
+      },
+      "RelayResponse": {
+        "type": "object",
+        "properties": {
+          "relayed": {
+            "type": "boolean"
+          },
+          "txHash": {
+            "type": "string"
+          },
+          "forwarder": {
+            "type": "string"
+          }
+        }
+      },
+      "IpfsPin": {
+        "type": "object",
+        "properties": {
+          "cid": {
+            "type": "string",
+            "example": "QmYjtig7VJQ6XsnUjqqJvj7QaMcCAwtrgNdahSiFofrE7o"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "gatewayUrl": {
+            "type": "string",
+            "example": "https://gateway.omnichain.example.com/ipfs/QmYjtig7VJQ6XsnUjqqJvj7QaMcCAwtrgNdahSiFofrE7o"
+          }
+        }
+      },
+      "SqlQuery": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": {
+            "type": "string",
+            "example": "SELECT * FROM ethereum.events WHERE topic = ? LIMIT 100"
+          },
+          "params": {
+            "type": "array",
+            "items": {}
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "default": 30000
+          }
+        }
+      },
+      "SqlRows": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

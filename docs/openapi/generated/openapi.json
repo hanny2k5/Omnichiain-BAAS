@@ -1,0 +1,1332 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OmniChain BaaS API",
+    "description": "Production-grade Blockchain as a Service platform providing unified APIs for 50+ blockchain networks.\n\n## Features\n- **Multi-chain support**: Ethereum, Polygon, BSC, Arbitrum, Optimism, Base, and 44+ more\n- **Smart contract deployment**: Deploy and verify contracts across chains\n- **Gasless transactions**: EIP-2771 meta-transactions with sponsor policies\n- **Decentralized storage**: IPFS integration with pinning and CDN\n- **Blockchain analytics**: Real-time indexing and SQL-like querying\n- **Enterprise security**: JWT + API key authentication, RBAC, rate limiting\n\n## Authentication\n\nThe API supports multiple authentication methods:\n\n### API Key Authentication\n```\nX-API-Key: your-api-key-here\n```\n\n### Bearer Token Authentication\n```\nAuthorization: Bearer your-jwt-token-here\n```\n\n## Rate Limiting\n\nRate limits are applied per API key:\n- **Free tier**: 100 requests/minute\n- **Pro tier**: 1,000 requests/minute  \n- **Enterprise**: Custom limits\n\n## Error Handling\n\nAll errors follow a consistent format:\n```json\n{\n  \"error\": {\n    \"code\": \"INVALID_CHAIN_ID\",\n    \"message\": \"Chain ID 999 is not supported\",\n    \"details\": {\n      \"supported_chains\": [1, 137, 56, 42161, 10, 8453]\n    },\n    \"trace_id\": \"req_1699123456_abc123\"\n  }\n}\n```\n",
+    "version": "1.0.0",
+    "contact": {
+      "name": "OmniChain BaaS Support",
+      "url": "https://omnichain.baas.com/support",
+      "email": "support@omnichain.baas.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.omnichain.baas.com/v1",
+      "description": "Production server"
+    },
+    {
+      "url": "https://staging.api.omnichain.baas.com/v1",
+      "description": "Staging server"
+    },
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Development server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "API key for authentication"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token for authentication"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string",
+            "example": "Operation completed successfully"
+          },
+          "trace_id": {
+            "type": "string",
+            "example": "req_1699123456_abc123"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "INVALID_CHAIN_ID"
+              },
+              "message": {
+                "type": "string",
+                "example": "Chain ID 999 is not supported"
+              },
+              "details": {
+                "type": "object"
+              },
+              "trace_id": {
+                "type": "string",
+                "example": "req_1699123456_abc123"
+              }
+            }
+          }
+        }
+      },
+      "PaginatedResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {}
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "example": 1
+              },
+              "limit": {
+                "type": "integer",
+                "example": 20
+              },
+              "total": {
+                "type": "integer",
+                "example": 150
+              },
+              "total_pages": {
+                "type": "integer",
+                "example": 8
+              }
+            }
+          }
+        }
+      },
+      "ChainInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1,
+            "description": "Chain ID"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ethereum Mainnet"
+          },
+          "symbol": {
+            "type": "string",
+            "example": "ETH"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "mainnet",
+              "testnet"
+            ],
+            "example": "mainnet"
+          },
+          "rpc_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "https://eth.llamarpc.com",
+              "https://rpc.ankr.com/eth"
+            ]
+          },
+          "explorer_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "https://etherscan.io"
+            ]
+          },
+          "native_currency": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": "Ether"
+              },
+              "symbol": {
+                "type": "string",
+                "example": "ETH"
+              },
+              "decimals": {
+                "type": "integer",
+                "example": 18
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "maintenance",
+              "deprecated"
+            ],
+            "example": "active"
+          },
+          "gas_estimation_supported": {
+            "type": "boolean",
+            "example": true
+          },
+          "max_gas_limit": {
+            "type": "integer",
+            "example": 30000000
+          }
+        }
+      },
+      "ChainStatus": {
+        "type": "object",
+        "properties": {
+          "chain_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "block_height": {
+            "type": "integer",
+            "example": 18500000
+          },
+          "block_time": {
+            "type": "number",
+            "example": 12.5
+          },
+          "gas_price_gwei": {
+            "type": "number",
+            "example": 25.5
+          },
+          "response_time_ms": {
+            "type": "integer",
+            "example": 150
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "degraded",
+              "unhealthy"
+            ],
+            "example": "healthy"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2023-11-01T12:00:00Z"
+          }
+        }
+      },
+      "ContractDeployRequest": {
+        "type": "object",
+        "required": [
+          "chain_id",
+          "abi",
+          "bytecode"
+        ],
+        "properties": {
+          "chain_id": {
+            "type": "integer",
+            "example": 137
+          },
+          "abi": {
+            "type": "array",
+            "items": {},
+            "description": "Contract ABI"
+          },
+          "bytecode": {
+            "type": "string",
+            "example": "0x608060405234801561001057600080fd5b50..."
+          },
+          "constructor_args": {
+            "type": "array",
+            "items": {},
+            "description": "Constructor arguments"
+          },
+          "gas_policy": {
+            "type": "string",
+            "enum": [
+              "slow",
+              "standard",
+              "fast",
+              "rapid"
+            ],
+            "example": "standard"
+          },
+          "verify": {
+            "type": "boolean",
+            "example": true,
+            "description": "Auto-verify on block explorers"
+          }
+        }
+      },
+      "ContractDeployResponse": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+          },
+          "tx_hash": {
+            "type": "string",
+            "example": "0x1234567890abcdef1234567890abcdef12345678901234567890abcdef123456"
+          },
+          "chain_id": {
+            "type": "integer",
+            "example": 137
+          },
+          "gas_used": {
+            "type": "integer",
+            "example": 2450000
+          },
+          "deployment_cost": {
+            "type": "string",
+            "example": "0.0125"
+          },
+          "verified": {
+            "type": "boolean",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2023-11-01T12:00:00Z"
+          }
+        }
+      },
+      "MetaTransactionRequest": {
+        "type": "object",
+        "required": [
+          "forward_request",
+          "signature"
+        ],
+        "properties": {
+          "forward_request": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "example": "0x1234567890123456789012345678901234567890"
+              },
+              "to": {
+                "type": "string",
+                "example": "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+              },
+              "value": {
+                "type": "string",
+                "example": "0"
+              },
+              "gas": {
+                "type": "string",
+                "example": "200000"
+              },
+              "nonce": {
+                "type": "string",
+                "example": "0"
+              },
+              "data": {
+                "type": "string",
+                "example": "0xa9059cbb000000000000000000000000..."
+              }
+            }
+          },
+          "signature": {
+            "type": "string",
+            "example": "0x1234567890abcdef..."
+          },
+          "sponsor_policy_id": {
+            "type": "string",
+            "example": "policy_abc123"
+          }
+        }
+      },
+      "MetaTransactionResponse": {
+        "type": "object",
+        "properties": {
+          "relayed": {
+            "type": "boolean",
+            "example": true
+          },
+          "tx_hash": {
+            "type": "string",
+            "example": "0xabcdef1234567890abcdef1234567890abcdef12"
+          },
+          "forwarder": {
+            "type": "string",
+            "example": "0x9109709ecfa91a80626ff3989d68f67f5b1dd12d"
+          },
+          "gas_used": {
+            "type": "integer",
+            "example": 185000
+          },
+          "effective_gas_price": {
+            "type": "string",
+            "example": "25000000000"
+          },
+          "sponsor_policy": {
+            "type": "string",
+            "example": "policy_abc123"
+          }
+        }
+      },
+      "IPFSUploadResponse": {
+        "type": "object",
+        "properties": {
+          "cid": {
+            "type": "string",
+            "example": "QmXyZ123abc456def789..."
+          },
+          "size": {
+            "type": "integer",
+            "example": 1024
+          },
+          "pinned": {
+            "type": "boolean",
+            "example": true
+          },
+          "gateway_url": {
+            "type": "string",
+            "example": "https://gateway.omnichain.baas.com/ipfs/QmXyZ123abc456def789..."
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2023-11-01T12:00:00Z"
+          },
+          "file_name": {
+            "type": "string",
+            "example": "document.pdf"
+          },
+          "mime_type": {
+            "type": "string",
+            "example": "application/pdf"
+          }
+        }
+      },
+      "SQLQueryRequest": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "example": "SELECT * FROM chain_1.transactions WHERE block_number > 18500000 LIMIT 10"
+          },
+          "params": {
+            "type": "array",
+            "items": {},
+            "description": "Query parameters"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "example": 30000
+          }
+        }
+      },
+      "SQLQueryResponse": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "hash",
+              "from_address",
+              "to_address",
+              "value",
+              "block_number"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            },
+            "example": [
+              [
+                "0xabc123...",
+                "0x123...",
+                "0x456...",
+                "1000000000000000000",
+                18500001
+              ]
+            ]
+          },
+          "row_count": {
+            "type": "integer",
+            "example": 1
+          },
+          "execution_time_ms": {
+            "type": "integer",
+            "example": 250
+          },
+          "cached": {
+            "type": "boolean",
+            "example": false
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2023-11-01T12:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    },
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "System health and status endpoints"
+    },
+    {
+      "name": "Chains",
+      "description": "Blockchain network management"
+    },
+    {
+      "name": "Contracts",
+      "description": "Smart contract deployment and management"
+    },
+    {
+      "name": "Gasless",
+      "description": "Gasless transaction relaying (EIP-2771)"
+    },
+    {
+      "name": "Storage",
+      "description": "IPFS-based decentralized storage"
+    },
+    {
+      "name": "Query",
+      "description": "SQL-like blockchain data querying"
+    },
+    {
+      "name": "Analytics",
+      "description": "Blockchain analytics and monitoring"
+    },
+    {
+      "name": "RPC",
+      "description": "Multi-chain RPC proxy"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Event notifications and webhooks"
+    }
+  ],
+  "paths": {
+    "/chains": {
+      "get": {
+        "tags": [
+          "Chains"
+        ],
+        "summary": "List supported blockchain networks",
+        "description": "Get a list of all supported blockchain networks with their configurations",
+        "operationId": "listChains",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by chain status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "maintenance",
+                "deprecated"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Filter by chain type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mainnet",
+                "testnet"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of results to return",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of results to skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of supported chains",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "chains": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChainInfo"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 52
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chains/{chainId}": {
+      "get": {
+        "tags": [
+          "Chains"
+        ],
+        "summary": "Get blockchain information",
+        "description": "Get detailed information about a specific blockchain network",
+        "operationId": "getChain",
+        "parameters": [
+          {
+            "name": "chainId",
+            "in": "path",
+            "required": true,
+            "description": "Chain ID (e.g., 1 for Ethereum, 137 for Polygon)",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chain information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Chain not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chains/{chainId}/status": {
+      "get": {
+        "tags": [
+          "Chains"
+        ],
+        "summary": "Get blockchain status",
+        "description": "Get real-time status and metrics for a specific blockchain",
+        "operationId": "getChainStatus",
+        "parameters": [
+          {
+            "name": "chainId",
+            "in": "path",
+            "required": true,
+            "description": "Chain ID",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chain status and metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Chain not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/compile": {
+      "post": {
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "Compile Solidity source code",
+        "description": "Compile Solidity smart contract source code and return bytecode and ABI",
+        "operationId": "compileContract",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "contract_name"
+                ],
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Solidity source code",
+                    "example": "pragma solidity ^0.8.0;\ncontract HelloWorld {\n    string public message = \"Hello, World!\";\n}\n"
+                  },
+                  "contract_name": {
+                    "type": "string",
+                    "example": "HelloWorld"
+                  },
+                  "solc_version": {
+                    "type": "string",
+                    "example": "0.8.19",
+                    "default": "latest"
+                  },
+                  "optimization_runs": {
+                    "type": "integer",
+                    "example": 200,
+                    "default": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compilation successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "contracts": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "abi": {
+                            "type": "array"
+                          },
+                          "bytecode": {
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Compilation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/deploy": {
+      "post": {
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "Deploy smart contract",
+        "description": "Deploy a smart contract to the specified blockchain network",
+        "operationId": "deployContract",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractDeployRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contract deployed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractDeployResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid deployment request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient funds for deployment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{address}": {
+      "get": {
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "Get contract information",
+        "description": "Get information about a deployed contract",
+        "operationId": "getContract",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "description": "Contract address",
+            "schema": {
+              "type": "string",
+              "example": "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+            }
+          },
+          {
+            "name": "chain_id",
+            "in": "query",
+            "description": "Chain ID where the contract is deployed",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contract information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "type": "string",
+                      "example": "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+                    },
+                    "chain_id": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "abi": {
+                      "type": "array"
+                    },
+                    "verified": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contract not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{address}/verify": {
+      "post": {
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "Verify deployed contract",
+        "description": "Verify a deployed contract on block explorers",
+        "operationId": "verifyContract",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "description": "Contract address",
+            "schema": {
+              "type": "string",
+              "example": "0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "chain_id",
+                  "source_code",
+                  "contract_name",
+                  "compiler_version"
+                ],
+                "properties": {
+                  "chain_id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "source_code": {
+                    "type": "string",
+                    "description": "Solidity source code"
+                  },
+                  "contract_name": {
+                    "type": "string",
+                    "example": "HelloWorld"
+                  },
+                  "compiler_version": {
+                    "type": "string",
+                    "example": "0.8.19"
+                  },
+                  "constructor_args": {
+                    "type": "array",
+                    "description": "Constructor arguments used during deployment"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verified": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "verification_url": {
+                      "type": "string",
+                      "example": "https://etherscan.io/address/0x742d35Cc6065C6532Fe5E2c566c5Af1f2b43F9D3#code"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/estimate-gas": {
+      "post": {
+        "tags": [
+          "Contracts"
+        ],
+        "summary": "Estimate deployment gas",
+        "description": "Estimate gas cost for contract deployment",
+        "operationId": "estimateDeploymentGas",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "chain_id",
+                  "abi",
+                  "bytecode"
+                ],
+                "properties": {
+                  "chain_id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "abi": {
+                    "type": "array",
+                    "description": "Contract ABI"
+                  },
+                  "bytecode": {
+                    "type": "string",
+                    "example": "0x608060405234801561001057600080fd5b50..."
+                  },
+                  "constructor_args": {
+                    "type": "array",
+                    "description": "Constructor arguments"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Gas estimation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "gas_estimate": {
+                      "type": "integer",
+                      "example": 2450000
+                    },
+                    "gas_price_gwei": {
+                      "type": "number",
+                      "example": 25.5
+                    },
+                    "estimated_cost_eth": {
+                      "type": "string",
+                      "example": "0.062475"
+                    },
+                    "estimated_cost_usd": {
+                      "type": "string",
+                      "example": "125.50"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "System health check",
+        "description": "Get overall system health status including all dependent services",
+        "operationId": "getSystemHealth",
+        "responses": {
+          "200": {
+            "description": "System is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "api": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "database": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "redis": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "ipfs": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string",
+                      "example": "1.0.0"
+                    },
+                    "uptime": {
+                      "type": "number",
+                      "example": 86400.5
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "System is unhealthy or degraded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Readiness probe",
+        "description": "Kubernetes readiness probe endpoint",
+        "operationId": "getReadiness",
+        "responses": {
+          "200": {
+            "description": "Service is ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ready"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alive": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Liveness probe",
+        "description": "Kubernetes liveness probe endpoint",
+        "operationId": "getLiveness",
+        "responses": {
+          "200": {
+            "description": "Service is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "alive"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
